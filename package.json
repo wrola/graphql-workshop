@@ -1,0 +1,33 @@
+{
+  "name": "apollo-sqlite-omdb",
+  "version": "1.0.0",
+  "description": "Apollo Server example combining SQLite and OMDb API data sources.",
+  "type": "module",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "db:seed": "tsx src/scripts/seedDatabase.ts"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.10.0",
+    "@apollo/server-plugin-landing-page-graphql-playground": "^4.0.0",
+    "dotenv": "^16.4.5",
+    "graphql": "^16.9.0",
+    "graphql-tag": "^2.12.6",
+    "sqlite": "^4.2.1",
+    "sqlite3": "^5.1.7",
+    "tslib": "^2.6.2",
+    "undici": "^5.28.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "@types/sqlite3": "^3.1.11",
+    "tsx": "^4.7.2",
+    "typescript": "^5.4.5"
+  }
+}

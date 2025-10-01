@@ -1,0 +1,33 @@
+import gql from 'graphql-tag';
+import type { ApolloContext } from '../../types/context.js';
+import type { LocalMovie, OmdbMovie as OmdbMovieType } from '../../types/movies.js';
+
+export const movieTypeDefs = gql`
+  type Movie {
+    id: ID!
+    title: String!
+    releaseYear: Int
+    director: String
+    imdbId: String
+    posterUrl: String
+    plot: String
+    createdAt: String
+    omdb: OmdbMovie
+  }
+`;
+
+export const movieResolvers = {
+  Movie: {
+    omdb: async (
+      movie: LocalMovie,
+      _args: Record<string, unknown>,
+      { dataSources }: ApolloContext,
+    ): Promise<OmdbMovieType | null> => {
+      if (!movie.imdbId) {
+        return null;
+      }
+
+      return dataSources.omdb.getMovieById(movie.imdbId);
+    },
+  },
+};
