@@ -1,5 +1,7 @@
-import { getOmdbClient } from '../clients/index.js';
-import { getDatabase } from '../utils/database.js';
+import type { HttpClient } from '../clients/httpClient.js';
+import { createOmdbClient } from '../clients/index.js';
+import type { SqliteDatabase } from '../utils/database.js';
+import { createDatabase } from '../utils/database.js';
 import { OmdbDataSource } from './omdbDataSource.js';
 import { SqliteMoviesDataSource } from './sqliteMoviesDataSource.js';
 
@@ -8,17 +10,19 @@ export interface DataSources {
   omdb: OmdbDataSource;
 }
 
-let cachedDataSources: DataSources | null = null;
+export interface CreateDataSourcesOptions {
+  db?: SqliteDatabase;
+  omdbClient?: HttpClient;
+  databasePath?: string;
+  omdbApiKey?: string;
+}
 
-export async function createDataSources(): Promise<DataSources> {
-  if (!cachedDataSources) {
-    const db = await getDatabase();
-    const movies = await SqliteMoviesDataSource.create(db);
-    const omdbClient = getOmdbClient();
-    const omdb = new OmdbDataSource(omdbClient);
+export async function createDataSources(options: CreateDataSourcesOptions = {}): Promise<DataSources> {
+  const db = options.db ?? (await createDatabase(options.databasePath));
+  const movies = await SqliteMoviesDataSource.create(db);
 
-    cachedDataSources = { movies, omdb };
-  }
+  const omdbClient = options.omdbClient ?? createOmdbClient(options.omdbApiKey);
+  const omdb = new OmdbDataSource(omdbClient);
 
-  return cachedDataSources;
+  return { movies, omdb };
 }

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { SqliteMoviesDataSource } from '../datasources/sqliteMoviesDataSource.js';
-import { closeDatabase, getDatabase } from '../utils/database.js';
+import { closeDatabase, createDatabase } from '../utils/database.js';
+import { logger } from '../utils/logger.js';
 import type { LocalMovieInput } from '../types/movies.js';
 
 const sampleMovies: LocalMovieInput[] = [
@@ -34,7 +35,7 @@ const sampleMovies: LocalMovieInput[] = [
 ];
 
 async function seedDatabase(): Promise<void> {
-  const db = await getDatabase();
+  const db = await createDatabase();
   const moviesDataSource = await SqliteMoviesDataSource.create(db);
 
   await db.exec('DELETE FROM movies');
@@ -43,14 +44,13 @@ async function seedDatabase(): Promise<void> {
     await moviesDataSource.addMovie(movie);
   }
 
-  console.log(`Seeded ${sampleMovies.length} movies into SQLite database.`);
+  logger.info({ count: sampleMovies.length }, 'Database seeded successfully');
+
+  await closeDatabase(db);
 }
 
 seedDatabase()
   .catch((error) => {
-    console.error('Failed to seed database:', error);
+    logger.error({ error }, 'Failed to seed database');
     process.exitCode = 1;
-  })
-  .finally(async () => {
-    await closeDatabase();
   });

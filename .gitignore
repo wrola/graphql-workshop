@@ -1,2 +1,11 @@
 node_modules
 data
+dist
+coverage
+.env
+.vscode
+.DS_Store
+.idea
+*.log
+*.tsbuildinfo
+:memory:

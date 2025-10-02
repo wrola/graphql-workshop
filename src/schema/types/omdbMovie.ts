@@ -1,4 +1,5 @@
-import gql from 'graphql-tag';
+import graphqlTag from 'graphql-tag';
+const gql = graphqlTag.default || graphqlTag;
 import type { OmdbMovie } from '../../types/movies.js';
 
 export const omdbMovieTypeDefs = gql`

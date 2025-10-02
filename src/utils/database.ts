@@ -5,8 +5,6 @@ import sqlite3 from 'sqlite3';
 
 export type SqliteDatabase = Database<sqlite3.Database, sqlite3.Statement>;
 
-let dbPromise: Promise<SqliteDatabase> | null = null;
-
 const defaultDatabasePath = process.env.DATABASE_PATH ?? './data/app.db';
 
 async function ensureDirectoryExists(filePath: string): Promise<void> {
@@ -14,22 +12,18 @@ async function ensureDirectoryExists(filePath: string): Promise<void> {
   await fs.mkdir(directory, { recursive: true });
 }
 
-export async function getDatabase(databasePath = defaultDatabasePath): Promise<SqliteDatabase> {
-  if (!dbPromise) {
-    const resolvedPath = path.resolve(databasePath);
-    await ensureDirectoryExists(resolvedPath);
-    dbPromise = open({ filename: resolvedPath, driver: sqlite3.Database });
+export async function createDatabase(databasePath: string = defaultDatabasePath): Promise<SqliteDatabase> {
+  // Handle in-memory database (no file system operations needed)
+  if (databasePath === ':memory:') {
+    return open({ filename: ':memory:', driver: sqlite3.Database });
   }
 
-  return dbPromise;
+  // For file-based databases, ensure directory exists
+  const resolvedPath = path.resolve(databasePath);
+  await ensureDirectoryExists(resolvedPath);
+  return open({ filename: resolvedPath, driver: sqlite3.Database });
 }
 
-export async function closeDatabase(): Promise<void> {
-  if (!dbPromise) {
-    return;
-  }
-
-  const db = await dbPromise;
+export async function closeDatabase(db: SqliteDatabase): Promise<void> {
   await db.close();
-  dbPromise = null;
 }

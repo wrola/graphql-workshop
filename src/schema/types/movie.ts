@@ -1,4 +1,5 @@
-import gql from 'graphql-tag';
+import graphqlTag from 'graphql-tag';
+const gql = graphqlTag.default || graphqlTag;
 import type { ApolloContext } from '../../types/context.js';
 import type { LocalMovie, OmdbMovie as OmdbMovieType } from '../../types/movies.js';
 

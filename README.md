@@ -1,6 +1,6 @@
 # Apollo SQLite + OMDb (TypeScript)
 
-Apollo Server demo that exposes local movies stored in SQLite alongside results from the public [OMDb API](http://www.omdbapi.com/). The project uses TypeScript, a shared HTTP client, and typed data sources to keep both local and remote access consistent.
+Apollo Server demo that exposes local movies stored in SQLite alongside results from the public [OMDb API](https://www.omdbapi.com/). The project uses TypeScript, a shared HTTP client, and typed data sources to keep both local and remote access consistent.
 
 ## Prerequisites
 
@@ -10,10 +10,19 @@ Apollo Server demo that exposes local movies stored in SQLite alongside results 
 
 ## Getting Started
 
+1. **Get your OMDb API Key**
+   - Visit [https://www.omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx)
+   - Sign up for a free account
+   - Check your email for the API key activation link
+   - Copy your API key
+
+2. **Setup the project**
+
 ```bash
 nvm use 20.11.1
 npm install
-cp .env.example .env # add your OMDb API key
+cp .env.example .env
+# Edit .env and add your OMDb API key to OMDB_API_KEY
 npm run db:seed
 npm run build
 npm start
@@ -53,13 +62,32 @@ The compiled output is emitted to `dist/` via `npm run build`.
 
 ## Testing
 
-No automated tests are bundled. Recommended next steps:
+The project includes comprehensive test coverage using Vitest:
 
-1. Add integration tests that exercise GraphQL operations. Tools like `vitest` or `jest` with `@apollo/server/testing` work well.
-2. Mock the OMDb client to avoid external calls during tests.
+```bash
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run tests with UI
+npm run test:ui
+
+# Run tests with coverage
+npm run test:coverage
+```
+
+**Test Coverage:**
+- Unit tests for data sources (SQLite, OMDb)
+- Unit tests for validation utilities
+- Integration tests for all GraphQL queries and mutations
+- Tests for logging plugin functionality
+
+All tests use in-memory SQLite databases and mocked OMDb clients to avoid external dependencies.
 
 ## Troubleshooting
 
 - **`npx`/`npm` errors referencing `node:path`** – ensure the active Node runtime is ≥ 18 (e.g., `nvm use 20.11.1`).
-- **OMDb errors** – the API key is required; double-check `.env` or the environment.
+- **OMDb errors** – the API key is required. Get a free key at [https://www.omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx) and add it to your `.env` file.
 - **SQLite file location** – set `DATABASE_PATH` in `.env` to change the DB location.
