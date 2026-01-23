@@ -117,6 +117,41 @@ npm run test:coverage
 
 All tests use in-memory SQLite databases and mocked OMDb clients to avoid external dependencies.
 
+## Load Testing
+
+Stress test the GraphQL server using [autocannon](https://github.com/mcollina/autocannon):
+
+```bash
+# Start the server first
+npm run dev
+
+# In another terminal, run the load test
+npm run load-test
+```
+
+**Options:**
+- `--connections <n>` - Number of concurrent connections (default: 100)
+- `--duration <s>` - Test duration in seconds (default: 10)
+- `--scenario <name>` - Test scenario to run (default: localMovies)
+- `--url <url>` - Target URL (default: http://localhost:4000/graphql)
+
+**Available scenarios:**
+- `localMovies` - Query all local movies (read load)
+- `searchOmdb` - Search OMDb API (external API stress)
+- `addMovie` - Insert movies (write mutation flood)
+
+**Examples:**
+```bash
+# Run with custom settings
+npm run load-test -- --connections 50 --duration 30
+
+# Test OMDb search endpoint
+npm run load-test -- --scenario searchOmdb
+
+# Test write mutations
+npm run load-test -- --scenario addMovie --connections 10
+```
+
 ## Troubleshooting
 
 - **`npx`/`npm` errors referencing `node:path`** – ensure the active Node runtime is ≥ 18 (e.g., `nvm use 20.11.1`).
