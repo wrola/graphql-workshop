@@ -1,13 +1,14 @@
 import 'dotenv/config';
 import { ApolloServer } from '@apollo/server';
-import { ApolloServerPluginLandingPageGraphQLPlayground } from '@apollo/server-plugin-landing-page-graphql-playground';
 import { startStandaloneServer } from '@apollo/server/standalone';
 import { randomUUID } from 'crypto';
+import depthLimit from 'graphql-depth-limit';
 import { createDataSources } from './datasources/index.js';
 import { createLoggingPlugin } from './plugins/loggingPlugin.js';
 import { resolvers, typeDefs } from './schema/index.js';
 import type { ApolloContext } from './types/context.js';
 import { logger } from './utils/logger.js';
+import { verifyToken } from './utils/auth.js';
 
 async function startServer(): Promise<void> {
   try {
@@ -17,11 +18,13 @@ async function startServer(): Promise<void> {
     const logVariables = process.env.LOG_VARIABLES === 'true';
     const logResponseBody = process.env.LOG_RESPONSE_BODY === 'true';
 
+    const maxDepth = Number(process.env.MAX_QUERY_DEPTH) || null;
+
     const server = new ApolloServer<ApolloContext>({
       typeDefs,
       resolvers,
+      validationRules: [maxDepth ? depthLimit(maxDepth) : undefined],
       plugins: [
-        ApolloServerPluginLandingPageGraphQLPlayground(),
         ...(enableRequestLogging
           ? [createLoggingPlugin({ logVariables, logResponseBody })]
           : []),
@@ -32,14 +35,22 @@ async function startServer(): Promise<void> {
 
     const { url } = await startStandaloneServer(server, {
       listen: { port },
-      context: async (): Promise<ApolloContext> => {
+      context: async ({ req }): Promise<ApolloContext> => {
         const requestId = randomUUID();
         const requestLogger = logger.child({ requestId });
+
+        const authHeader = req.headers.authorization;
+        const user = verifyToken(authHeader);
+
+        if (user) {
+          requestLogger.debug({ userId: user.id, role: user.role }, 'User authenticated');
+        }
 
         return {
           dataSources,
           requestId,
           logger: requestLogger,
+          user,
         };
       },
     });

@@ -71,6 +71,7 @@ describe('loggingPlugin', () => {
           dataSources,
           requestId: 'test-request-id',
           logger: mockLogger,
+          user: null,
         },
       },
     );
@@ -139,6 +140,7 @@ describe('loggingPlugin', () => {
           dataSources,
           requestId: 'test-request-id',
           logger: mockLogger,
+          user: null,
         },
       },
     );
@@ -209,6 +211,7 @@ describe('loggingPlugin', () => {
           dataSources,
           requestId: 'test-request-id',
           logger: mockLogger,
+          user: null,
         },
       },
     );
@@ -259,6 +262,7 @@ describe('loggingPlugin', () => {
           dataSources,
           requestId: 'test-request-id',
           logger: mockLogger,
+          user: null,
         },
       },
     );
@@ -311,6 +315,7 @@ describe('loggingPlugin', () => {
           dataSources,
           requestId: 'test-request-id',
           logger: mockLogger,
+          user: null,
         },
       },
     );
@@ -360,6 +365,7 @@ describe('loggingPlugin', () => {
           dataSources,
           requestId: 'test-request-id',
           logger: mockLogger,
+          user: null,
         },
       },
     );
@@ -419,6 +425,7 @@ describe('loggingPlugin', () => {
           dataSources,
           requestId: 'test-request-id',
           logger: mockLogger,
+          user: null,
         },
       },
     );

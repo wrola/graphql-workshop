@@ -1,11 +1,16 @@
 import graphqlTag from 'graphql-tag';
 const gql = graphqlTag.default || graphqlTag;
-import type { OmdbMovie } from '../../types/movies.js';
+import type { ApolloContext } from '../../types/context.js';
+import type { LocalMovie, OmdbMovie } from '../../types/movies.js';
 
 export const omdbMovieTypeDefs = gql`
   type OmdbMovie {
     imdbId: ID!
     title: String!
+    """
+    Resolve back to local Movie - creates recursive relationship with Movie.omdb
+    """
+    localMovie: Movie
     year: Int
     rated: String
     released: String
@@ -45,5 +50,13 @@ export const omdbMovieTypeDefs = gql`
 export const omdbMovieResolvers = {
   OmdbMovie: {
     ratings: (movie: OmdbMovie): OmdbMovie['ratings'] => movie.ratings ?? [],
+
+    localMovie: async (
+      omdbMovie: OmdbMovie,
+      _args: Record<string, unknown>,
+      { dataSources }: ApolloContext,
+    ): Promise<LocalMovie | null> => {
+      return dataSources.movies.getMovieByImdbId(omdbMovie.imdbId);
+    },
   },
 };

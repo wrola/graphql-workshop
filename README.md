@@ -45,6 +45,37 @@ Runs the server with `tsx --watch`, recompiling on change.
 - `Mutation.addMovie` – insert or update a local record
 - `Mutation.addMovieFromOmdb` – fetch from OMDb and persist locally
 - `Movie.omdb` – resolver that lazily enriches a local movie with live OMDb data
+- `Movie.owner` – admin-only field (requires JWT with admin role)
+
+## Authentication
+
+Some fields require authentication via JWT tokens passed in the `Authorization` header.
+
+### Setup
+
+1. Add a JWT secret to your `.env` file:
+   ```
+   JWT_SECRET=your-secret-key-minimum-32-characters
+   ```
+
+2. Generate a token using the provided script:
+   ```bash
+   npm run generate:token         # Generate admin token (default)
+   npm run generate:token user    # Generate user token
+   npm run generate:token guest   # Generate guest token
+   ```
+
+3. Include the token in your GraphQL requests:
+   ```bash
+   curl -X POST http://localhost:4000/ \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer <your-token>" \
+     -d '{"query": "{ localMovies { title owner } }"}'
+   ```
+
+### Protected Fields
+
+- `Movie.owner` – requires admin role. Returns `FORBIDDEN` error for non-admin users.
 
 ## Project Structure
 
