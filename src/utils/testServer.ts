@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import type { HttpClient } from '../clients/httpClient.js';
 import { createDataSources, type DataSources } from '../datasources/index.js';
 import { resolvers, typeDefs } from '../schema/index.js';
+import type { AuthenticatedUser } from '../types/auth.js';
 import type { ApolloContext } from '../types/context.js';
 import type { LocalMovieInput } from '../types/movies.js';
 import type { SqliteDatabase } from './database.js';
@@ -107,6 +108,7 @@ export async function executeGraphQL(
   dataSources: DataSources,
   query: string,
   variables?: Record<string, any>,
+  user?: AuthenticatedUser | null,
 ) {
   const requestId = randomUUID();
   const requestLogger = logger.child({ requestId });
@@ -118,6 +120,7 @@ export async function executeGraphQL(
         dataSources,
         requestId,
         logger: requestLogger,
+        user: user ?? null,
       },
     },
   );
